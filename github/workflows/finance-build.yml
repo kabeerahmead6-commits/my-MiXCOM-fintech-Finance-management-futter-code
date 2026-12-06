@@ -1,0 +1,37 @@
+name: Build MiXCOM Finance App
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-web-and-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Flutter Web
+        run: flutter build web --release --base-href "/my-MiXCOM-fintech-Finance-management-futter-code/"
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Upload Web & APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mixcom-finance-builds
+          path: |
+            build/web
+            build/app/outputs/flutter-apk/app-release.apk
